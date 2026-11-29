@@ -1,0 +1,14 @@
+[project]
+name = "drawio-ia"
+version = "0.1.0"
+description = "Python toolkit to generate draw.io (.drawio) diagrams"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+drawio-ia = "drawio_ia.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
