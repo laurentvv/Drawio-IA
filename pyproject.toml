@@ -3,8 +3,13 @@ name = "drawio-ia"
 version = "0.1.0"
 description = "Python toolkit to generate draw.io (.drawio) diagrams"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
 
 [project.scripts]
 drawio-ia = "drawio_ia.cli:main"
