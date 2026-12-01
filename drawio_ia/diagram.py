@@ -11,8 +11,16 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 
-_VERTEX_STYLE = "rounded=1;whiteSpace=wrap;html=1;"
-_EDGE_STYLE = "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;"
+from .styles import EDGE, VERTEX, Style
+
+_VERTEX_STYLE = VERTEX.to_string()
+_EDGE_STYLE = EDGE.to_string()
+
+
+def _normalize_style(style: str | Style) -> str:
+    if isinstance(style, Style):
+        return style.to_string()
+    return Style(style).to_string()
 
 
 @dataclass
@@ -27,6 +35,10 @@ class Node:
     style: str = _VERTEX_STYLE
     id: str = ""
 
+    def __post_init__(self) -> None:
+        if isinstance(self.style, Style):
+            self.style = self.style.to_string()
+
 
 @dataclass
 class Edge:
@@ -37,6 +49,10 @@ class Edge:
     label: str = ""
     style: str = _EDGE_STYLE
     id: str = ""
+
+    def __post_init__(self) -> None:
+        if isinstance(self.style, Style):
+            self.style = self.style.to_string()
 
 
 class Diagram:
@@ -59,7 +75,7 @@ class Diagram:
         y: int = 40,
         width: int = 120,
         height: int = 60,
-        style: str = _VERTEX_STYLE,
+        style: str | Style = VERTEX,
     ) -> Node:
         node = Node(
             label=label,
@@ -67,7 +83,7 @@ class Diagram:
             y=y,
             width=width,
             height=height,
-            style=style,
+            style=_normalize_style(style),
             id=f"n{len(self.nodes) + 1}",
         )
         self.nodes.append(node)
@@ -79,13 +95,13 @@ class Diagram:
         target: Node | str,
         label: str = "",
         *,
-        style: str = _EDGE_STYLE,
+        style: str | Style = EDGE,
     ) -> Edge:
         edge = Edge(
             source=self._id(source),
             target=self._id(target),
             label=label,
-            style=style,
+            style=_normalize_style(style),
             id=f"e{len(self.edges) + 1}",
         )
         self.edges.append(edge)
@@ -93,6 +109,8 @@ class Diagram:
 
     def _id(self, ref: Node | str) -> str:
         if isinstance(ref, Node):
+            if not any(node is ref for node in self.nodes):
+                raise KeyError(f"node does not belong to this diagram: {ref!r}")
             return ref.id
         if not any(node.id == ref for node in self.nodes):
             raise KeyError(f"unknown node id: {ref!r}")
@@ -164,9 +182,9 @@ class Diagram:
 
     def to_string(self) -> str:
         """Serialize the diagram as pretty-printed XML text."""
-        tree = ET.ElementTree(self.to_xml())
-        ET.indent(tree, space="  ")
-        return ET.tostring(tree.getroot(), encoding="unicode")
+        root = self.to_xml()
+        ET.indent(root, space="  ")
+        return ET.tostring(root, encoding="unicode")
 
     def save(self, path: str | Path) -> Path:
         """Write the diagram to a ``.drawio`` file (UTF-8, LF)."""
