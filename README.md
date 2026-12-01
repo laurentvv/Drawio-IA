@@ -29,8 +29,11 @@ Diagrams live in version control, diff cleanly, and regenerate on demand.
   (`mxfile > diagram > mxGraphModel > root`) and opens in draw.io without import.
 - **Full style access & composable presets** — use any raw draw.io style string or
   compose immutable `Style` objects and named presets from `drawio_ia.styles`
-  (`BLUE`, `ORANGE`, `DB_CYLINDER`, `DASHED_EDGE`, …) with automatic key
-  deduplication and pinned entry/exit points.
+  (`BLUE`, `ORANGE`, `DB_CYLINDER`, `DASHED_EDGE`, `GROUP`, `CONTAINER`, …) with
+  automatic key deduplication and pinned entry/exit points.
+- **Groups, layout & integrity checks** — group nodes into swimlane containers or
+  invisible groups with auto bounding boxes (`add_group`), snap/align/distribute/stack
+  nodes (`drawio_ia.layout`), and validate graph integrity (`diagram.validate()`).
 - **Small CLI** for quick smoke tests and scripting.
 
 ## Install
@@ -70,6 +73,18 @@ diagram.add_edge(
     work, db, "sql",
     style=EDGE.with_(exitX=1, exitY=0.5, entryX=0, entryY=0.5),
 )
+```
+
+Group nodes into a titled swimlane container, align them, and check graph integrity:
+
+```python
+from drawio_ia import align, stack
+
+stack([start, work], direction="down", gap=40)
+align([work, db], "center_y")
+diagram.add_group("Backend", [work, db], padding=20)
+diagram.snap_to_grid()
+assert diagram.validate() == []
 ```
 
 ## CLI

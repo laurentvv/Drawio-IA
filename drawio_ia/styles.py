@@ -175,15 +175,21 @@ DB_CYLINDER = Style(
 ELLIPSE = Style(
     "ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;"
 )
+GROUP = Style("group;container=1;")
+CONTAINER = Style(
+    "swimlane;whiteSpace=wrap;html=1;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;"
+)
 
 __all__ = [
     "BLUE",
+    "CONTAINER",
     "DASHED_EDGE",
     "DB_CYLINDER",
     "EDGE",
     "ELLIPSE",
     "GREEN",
     "GREY",
+    "GROUP",
     "ORANGE",
     "PURPLE",
     "RED",
