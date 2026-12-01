@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 
+from . import __version__
 from .diagram import Diagram
 
 
@@ -22,6 +23,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="drawio-ia",
         description="Generate draw.io (.drawio) diagrams from Python.",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     example = sub.add_parser("example", help="write a sample flow diagram")

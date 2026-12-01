@@ -27,8 +27,10 @@ Diagrams live in version control, diff cleanly, and regenerate on demand.
   diff cleanly in version control.
 - **Native mxGraph XML** — output follows the draw.io mxGraph model
   (`mxfile > diagram > mxGraphModel > root`) and opens in draw.io without import.
-- **Full style access** — any draw.io style string works on nodes and edges
-  (colors, shapes, dashed links, pinned entry/exit points for clean routing).
+- **Full style access & composable presets** — use any raw draw.io style string or
+  compose immutable `Style` objects and named presets from `drawio_ia.styles`
+  (`BLUE`, `ORANGE`, `DB_CYLINDER`, `DASHED_EDGE`, …) with automatic key
+  deduplication and pinned entry/exit points.
 - **Small CLI** for quick smoke tests and scripting.
 
 ## Install
@@ -54,15 +56,19 @@ diagram.save("flow.drawio")
 Open `flow.drawio` in the draw.io desktop app or at
 [app.diagrams.net](https://app.diagrams.net).
 
-Styles are plain draw.io style strings, so colors and shapes are one argument
-away:
+Styles can be plain draw.io strings or composable `Style` presets from `drawio_ia.styles`:
 
 ```python
+from drawio_ia.styles import DB_CYLINDER, EDGE
+
 db = diagram.add_node(
     "PostgreSQL",
     x=420, y=160, width=160, height=80,
-    style="shape=cylinder3;whiteSpace=wrap;html=1;"
-          "fillColor=#d5e8d4;strokeColor=#82b366;",
+    style=DB_CYLINDER,
+)
+diagram.add_edge(
+    work, db, "sql",
+    style=EDGE.with_(exitX=1, exitY=0.5, entryX=0, entryY=0.5),
 )
 ```
 
@@ -70,6 +76,7 @@ db = diagram.add_node(
 
 ```bash
 uv run drawio-ia example out.drawio   # write a sample flow diagram
+uv run drawio-ia --version            # print installed version
 ```
 
 ## Examples
@@ -87,6 +94,9 @@ uv run python examples/deployment_example.py
 ```bash
 uv run -m unittest discover -s tests   # tests
 uvx ruff@0.16.9 check .                # lint (pinned version)
+uv run --with mypy mypy --strict drawio_ia tests examples  # strict type check
+uv run --with coverage coverage run --data-file scratch/.coverage --source=drawio_ia -m unittest discover -s tests
+uv run --with coverage coverage report --data-file scratch/.coverage -m --fail-under=90
 uv run drawio-ia example scratch/example.drawio  # CLI smoke
 ```
 
